@@ -83,8 +83,20 @@ $("form").addEventListener("submit", async event => {
       "auth/email-already-in-use": "That username is taken. If it's yours, log in.",
       "auth/invalid-credential": "Wrong username or password.",
       "auth/too-many-requests": "Too many tries. Wait a moment and try again.",
-      "auth/operation-not-allowed": "Email/Password sign-in isn't switched on in Firebase."
-    }[error.code] || "That didn't work. Check your connection and try again.");
+      "auth/operation-not-allowed": "Email/Password sign-in isn't switched on in Firebase.",
+      "auth/configuration-not-found": "Firebase Authentication isn't set up yet. Open it in the console and enable Email/Password.",
+      "auth/network-request-failed": "Couldn't reach Firebase. Check your connection and try again.",
+      "auth/weak-password": "Choose a longer password.",
+      "permission-denied": "The database refused to save your details. Publish the security rules in Firestore.",
+      "not-found": "The Firestore database hasn't been created yet.",
+      "unavailable": "Couldn't reach the database. Check your connection and that Firestore has been created."
+    }[error.code] || `That didn't work. Error: ${error.code || error.message}`);
+    // The account exists but its details weren't saved: let them retry just that part.
+    if (mode === "register" && auth.currentUser) {
+      const message = $("message").textContent;
+      setMode("finish");
+      say(message);
+    }
   } finally {
     busy = false;
     $("submit").disabled = false;
