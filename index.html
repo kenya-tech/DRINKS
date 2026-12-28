@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17092b">
+<title>DRINKS | Find your drinking company</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="floor" id="floor" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="index.html">DRINKS</a>
+    <nav class="actions">
+      <a class="btn line small" href="auth.html#login">Log in</a>
+      <a class="btn small" href="auth.html">Join</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Friday plans, sorted.</h1>
+        <p class="muted">Post where and when you're going. People who are free ask to join, and you choose who comes. Strictly for adults aged 18 and above.</p>
+        <div class="actions">
+          <a class="btn" href="auth.html">Create your account</a>
+          <a class="btn line" href="#how">See how it works</a>
+        </div>
+      </div>
+
+      <div class="bar" id="bar" style="--liquid:#ff3d9a">
+        <svg class="drink-svg" viewBox="0 0 240 320" role="img" aria-label="A glass filling with a drink">
+          <defs><clipPath id="bowl"><path id="bowlShape" d=""/></clipPath></defs>
+          <g clip-path="url(#bowl)">
+            <g class="pour" id="pour">
+              <path class="liquid wave" id="surface" d="M-80 80q20-12 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V330H-80z"/>
+            </g>
+            <circle class="fizz" cx="100" cy="190" r="4"/>
+            <circle class="fizz" cx="125" cy="180" r="3" style="animation-delay:.7s"/>
+            <circle class="fizz" cx="142" cy="195" r="5" style="animation-delay:1.3s"/>
+          </g>
+          <path id="outline" d="" fill="none" stroke="#f6f0ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <div class="picker" id="picker"></div>
+        <p class="drink-note" id="drinkNote" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2>How a night comes together</h2>
+      <ol class="steps">
+        <li class="panel"><h3>Plan it</h3><p class="muted">Set the date, time, venue and who's invited. Say whether it's fully sponsored or how much each person chips in.</p></li>
+        <li class="panel"><h3>Get requests</h3><p class="muted">Your plan appears to everyone with an account. Those who are free send you a request.</p></li>
+        <li class="panel"><h3>Pick your crew</h3><p class="muted">Accept who you like. Accepted guests get a private party chat to sort out the details.</p></li>
+      </ol>
+    </section>
+
+    <section class="panel">
+      <h2>Look after each other</h2>
+      <p class="muted">Meet in public places, tell a friend where you'll be, watch your drink, and never drink and drive. Soft drinks are always welcome.</p>
+    </section>
+  </main>
+
+  <footer>18+ only. Please drink responsibly. <a href="terms.html">Terms and conditions</a></footer>
+</div>
+<script type="module" src="js/landing.js"></script>
+</body>
+</html>

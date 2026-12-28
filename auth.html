@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17092b">
+<title>Join | DRINKS</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="floor" id="floor" aria-hidden="true"></div>
+<header class="top wrap"><a class="brand" href="index.html">DRINKS</a></header>
+<main class="narrow">
+  <div class="panel">
+    <h1 id="heading">Join the party</h1>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="registerTab" aria-selected="true">Register</button>
+      <button type="button" role="tab" id="loginTab" aria-selected="false">Log in</button>
+    </div>
+    <div id="setup" class="notice" hidden>Sign-up isn't open yet: the database hasn't been connected.</div>
+    <p class="message" id="message" role="status"></p>
+
+    <form id="form">
+      <label id="usernameField">Username<input id="username" autocomplete="username" minlength="4" maxlength="20" required></label>
+      <label id="passwordField">Password<input id="password" type="password" minlength="8" autocomplete="new-password" required></label>
+      <div id="registerFields">
+        <label id="confirmField">Confirm password<input id="confirm" type="password" autocomplete="new-password"></label>
+        <label>I am
+          <select id="gender">
+            <option value="">Choose one</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="adult"><span>I confirm that I am 18 years old or above.</span></label>
+        <label class="check"><input type="checkbox" id="terms"><span>I accept the <a href="terms.html" target="_blank">terms and conditions</a>.</span></label>
+        <p class="muted" id="resetNote">Keep your password safe. It can't be reset yet.</p>
+      </div>
+      <button class="btn" id="submit">Create account</button>
+    </form>
+  </div>
+</main>
+<script type="module" src="js/auth.js"></script>
+</body>
+</html>

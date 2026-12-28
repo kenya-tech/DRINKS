@@ -1,0 +1,163 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function uid() { return request.auth.uid; }
+    function userDoc(id) { return /databases/$(database)/documents/users/$(id); }
+    function me() { return get(userDoc(uid())).data; }
+
+    // Registered adult who has not been blocked by the site owner.
+    function member() {
+      return request.auth != null && exists(userDoc(uid()))
+        && me().adult == true && me().status != 'blocked';
+    }
+
+    function blockedBetween(a, b) {
+      return exists(/databases/$(database)/documents/blocks/$(a + '_' + b))
+        || exists(/databases/$(database)/documents/blocks/$(b + '_' + a));
+    }
+
+    function fits(audience, gender) {
+      return audience == 'everyone'
+        || (audience == 'ladies' && gender == 'female')
+        || (audience == 'gents' && gender == 'male');
+    }
+
+    match /users/{userId} {
+      allow get: if request.auth != null && uid() == userId;
+      allow create: if request.auth != null && uid() == userId
+        && request.resource.data.keys().hasOnly(
+             ['username', 'gender', 'adult', 'acceptedTerms', 'status', 'createdAt'])
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('[a-z0-9_]{4,20}')
+        // The name shown must be the one used to sign in.
+        && request.auth.token.email.split('@')[0] == request.resource.data.username
+        && request.resource.data.gender in ['male', 'female']
+        && request.resource.data.adult == true
+        && request.resource.data.acceptedTerms == true
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt == request.time;
+      // No updates: change status to 'blocked' in the console to ban someone.
+    }
+
+    match /events/{eventId} {
+      allow read: if member();
+
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['hostId', 'hostName', 'title', 'venue',
+             'startsAt', 'drink', 'audience', 'spots', 'funding', 'amount', 'note',
+             'guests', 'createdAt'])
+        && request.resource.data.hostId == uid()
+        && request.resource.data.hostName == me().username
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3 && request.resource.data.title.size() <= 60
+        && request.resource.data.venue is string
+        && request.resource.data.venue.size() >= 2 && request.resource.data.venue.size() <= 80
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.drink in ['beer', 'wine', 'cocktails', 'spirits', 'soft', 'mixed']
+        && fits(request.resource.data.audience, me().gender)
+        && request.resource.data.spots is int
+        && request.resource.data.spots >= 1 && request.resource.data.spots <= 30
+        && request.resource.data.amount is int
+        && ((request.resource.data.funding == 'sponsored' && request.resource.data.amount == 0)
+          || (request.resource.data.funding == 'contribute'
+              && request.resource.data.amount >= 1 && request.resource.data.amount <= 100000))
+        && request.resource.data.startsAt is timestamp
+        && request.resource.data.startsAt > request.time
+        && request.resource.data.startsAt < request.time + duration.value(61, 'd')
+        && request.resource.data.guests is list && request.resource.data.guests.size() == 0
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if member()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guests'])
+        && (hostAccepts() || hostRemoves() || guestLeaves());
+
+      allow delete: if member() && resource.data.hostId == uid();
+
+      function added() { return request.resource.data.guests.removeAll(resource.data.guests); }
+      function removed() { return resource.data.guests.removeAll(request.resource.data.guests); }
+
+      function hostAccepts() {
+        return resource.data.hostId == uid()
+          && added().size() == 1 && removed().size() == 0
+          && request.resource.data.guests.size() == resource.data.guests.size() + 1
+          && request.resource.data.guests.size() <= resource.data.spots
+          && get(/databases/$(database)/documents/events/$(eventId)/requests/$(added()[0]))
+               .data.status == 'pending'
+          && !blockedBetween(uid(), added()[0]);
+      }
+      function hostRemoves() {
+        return resource.data.hostId == uid() && added().size() == 0 && removed().size() == 1;
+      }
+      function guestLeaves() {
+        return uid() in resource.data.guests
+          && request.resource.data.guests == resource.data.guests.removeAll([uid()]);
+      }
+
+      match /requests/{userId} {
+        function event() {
+          return get(/databases/$(database)/documents/events/$(eventId)).data;
+        }
+
+        allow read: if member() && (uid() == userId || event().hostId == uid());
+
+        allow create: if member() && uid() == userId
+          && request.resource.data.keys().hasOnly(
+               ['userId', 'name', 'message', 'status', 'createdAt'])
+          && request.resource.data.userId == userId
+          && request.resource.data.name == me().username
+          && request.resource.data.message is string
+          && request.resource.data.message.size() <= 140
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt == request.time
+          && event().hostId != userId
+          && fits(event().audience, me().gender)
+          && !blockedBetween(userId, event().hostId);
+
+        allow update: if member() && event().hostId == uid()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status == 'declined';
+
+        // A declined request stays, so it cannot simply be sent again.
+        allow delete: if member() && uid() == userId && resource.data.status == 'pending';
+      }
+
+      match /chat/{messageId} {
+        function inParty() {
+          return member() && (get(/databases/$(database)/documents/events/$(eventId)).data.hostId == uid()
+            || uid() in get(/databases/$(database)/documents/events/$(eventId)).data.guests);
+        }
+        allow read: if inParty();
+        allow create: if inParty()
+          && request.resource.data.keys().hasOnly(['senderId', 'name', 'text', 'createdAt'])
+          && request.resource.data.senderId == uid()
+          && request.resource.data.name == me().username
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && request.resource.data.createdAt == request.time;
+      }
+    }
+
+    match /blocks/{blockId} {
+      allow read: if request.auth != null && resource.data.blockerId == uid();
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['blockerId', 'blockedId', 'createdAt'])
+        && request.resource.data.blockerId == uid()
+        && request.resource.data.blockedId != uid()
+        && blockId == uid() + '_' + request.resource.data.blockedId;
+      allow delete: if request.auth != null && resource.data.blockerId == uid();
+    }
+
+    // Read reports in the Firebase console.
+    match /reports/{reportId} {
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(
+             ['reporterId', 'reportedId', 'reason', 'createdAt'])
+        && request.resource.data.reporterId == uid()
+        && reportId == uid() + '_' + request.resource.data.reportedId
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.createdAt == request.time;
+    }
+  }
+}

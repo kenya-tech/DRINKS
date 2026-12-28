@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17092b">
+<title>The floor | DRINKS</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="floor" id="floor" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="dashboard.html">DRINKS</a>
+    <div class="actions"><span class="muted" id="who"></span><button class="btn line small" id="logout">Log out</button></div>
+  </header>
+
+  <div class="deck">
+    <div><h1>Where's the party?</h1><p class="muted">Live plans from the whole crowd.</p></div>
+    <div class="eq" id="eq" aria-hidden="true"></div>
+  </div>
+  <div class="stats">
+    <div><strong id="statPlans">0</strong><span>upcoming plans</span></div>
+    <div><strong id="statSpots">0</strong><span>open spots</span></div>
+    <div><strong id="statGoing">0</strong><span>you're going to</span></div>
+  </div>
+
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="all" aria-selected="true">All plans</button>
+    <button role="tab" data-tab="mine" aria-selected="false">My plans<span class="badge" id="pending"></span></button>
+    <button role="tab" data-tab="joined" aria-selected="false">My requests</button>
+    <button role="tab" data-tab="create" aria-selected="false">Plan a party</button>
+  </nav>
+
+  <p class="message" id="message" role="status">Loading...</p>
+
+  <section id="browse">
+    <div class="filters" id="filters">
+      <select id="drinkFilter" aria-label="Drink"><option value="">Any drink</option></select>
+      <select id="fundFilter" aria-label="Cost"><option value="">Any cost</option><option value="sponsored">Fully sponsored</option><option value="contribute">Contribution</option></select>
+      <select id="timeFilter" aria-label="When"><option value="">Any time</option><option value="1">Next 24 hours</option><option value="7">Next 7 days</option></select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <form class="panel" id="createForm" hidden>
+    <h2>Plan a party</h2><br>
+    <label>Title<input id="title" minlength="3" maxlength="60" placeholder="Friday drinks" required></label>
+    <div class="filters">
+      <label>Date and time<input type="datetime-local" id="startsAt" required></label>
+      <label>Venue<input id="venue" minlength="2" maxlength="80" placeholder="A public place" required></label>
+      <label>Drinks<select id="drink"></select></label>
+      <label>Who is invited<select id="audience"></select></label>
+      <label>Spots for guests<input type="number" id="spots" min="1" max="30" value="4" required></label>
+      <label>Cost<select id="funding"><option value="sponsored">Fully sponsored by me</option><option value="contribute">Guests contribute</option></select></label>
+    </div>
+    <label id="amountField" hidden>Contribution per person (KSh)<input type="number" id="amount" min="1" max="100000" step="1"></label>
+    <label>Details (optional)<textarea id="note" maxlength="300" rows="3"></textarea></label>
+    <button class="btn" id="postButton">Post plan</button>
+  </form>
+
+  <footer>18+ only. Meet in public, watch your drink, never drink and drive. <a href="terms.html">Terms</a></footer>
+</div>
+
+<dialog id="askDialog">
+  <form method="dialog">
+    <h3 id="askTitle"></h3>
+    <label>Message to the host (optional)<textarea id="askText" maxlength="140" rows="3"></textarea></label>
+    <div class="actions"><button class="btn" value="send">Send request</button><button class="btn line" value="cancel">Not now</button></div>
+  </form>
+</dialog>
+
+<dialog id="chatDialog">
+  <h3 id="chatTitle"></h3>
+  <div class="chat-log" id="chatLog"></div>
+  <form id="chatForm" class="actions">
+    <input id="chatText" maxlength="500" placeholder="Say something" aria-label="Message" autocomplete="off" required>
+    <button class="btn small">Send</button>
+    <button type="button" class="btn line small" id="chatClose">Close</button>
+  </form>
+</dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
