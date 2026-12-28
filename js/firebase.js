@@ -1,12 +1,12 @@
-// Paste your own Firebase web app configuration here.
-// Firebase console > Project settings > Your apps > Web app > Config.
+// DRINKS Firebase web config. These values are public by design;
+// access is controlled by firestore.rules.
 const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyCoFDTVOt1-SuTmm70K7Ro2jlvgoTN4g5E",
+  authDomain: "drinks-f58a0.firebaseapp.com",
+  projectId: "drinks-f58a0",
+  storageBucket: "drinks-f58a0.firebasestorage.app",
+  messagingSenderId: "94148938659",
+  appId: "1:94148938659:web:d6b4226117a2cb82d62816"
 };
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
