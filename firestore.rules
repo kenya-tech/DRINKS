@@ -30,8 +30,10 @@ service cloud.firestore {
              ['username', 'gender', 'adult', 'acceptedTerms', 'status', 'createdAt'])
         && request.resource.data.username is string
         && request.resource.data.username.matches('[a-z0-9_]{4,20}')
-        // The name shown must be the one used to sign in.
-        && request.auth.token.email.split('@')[0] == request.resource.data.username
+        // The name shown must be the one used to sign in. Checking the whole address
+        // stops someone posing as a member with e.g. username@gmail.com.
+        && request.auth.token.email
+             == request.resource.data.username + '@users.drinks-f58a0.firebaseapp.com'
         && request.resource.data.gender in ['male', 'female']
         && request.resource.data.adult == true
         && request.resource.data.acceptedTerms == true
@@ -68,11 +70,21 @@ service cloud.firestore {
         && request.resource.data.guests is list && request.resource.data.guests.size() == 0
         && request.resource.data.createdAt == request.time;
 
-      allow update: if member()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guests'])
-        && (hostAccepts() || hostRemoves() || guestLeaves());
+      allow update: if member() && resource.data.get('cancelled', false) == false
+        && (hostCancels() || (changesOnly('guests')
+             && (hostAccepts() || hostRemoves() || guestLeaves())));
 
-      allow delete: if member() && resource.data.hostId == uid();
+      // Plans are cancelled, never deleted: a deleted ID could be claimed again by
+      // someone else, who would then be able to read its old requests and chat.
+      allow delete: if false;
+
+      function changesOnly(field) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly([field]);
+      }
+      function hostCancels() {
+        return resource.data.hostId == uid() && changesOnly('cancelled')
+          && request.resource.data.cancelled == true;
+      }
 
       function added() { return request.resource.data.guests.removeAll(resource.data.guests); }
       function removed() { return resource.data.guests.removeAll(request.resource.data.guests); }
@@ -84,10 +96,12 @@ service cloud.firestore {
           && request.resource.data.guests.size() <= resource.data.spots
           && get(/databases/$(database)/documents/events/$(eventId)/requests/$(added()[0]))
                .data.status == 'pending'
-          && !blockedBetween(uid(), added()[0]);
+          && !blockedBetween(uid(), added()[0])
+          && get(userDoc(added()[0])).data.status != 'blocked';
       }
       function hostRemoves() {
-        return resource.data.hostId == uid() && added().size() == 0 && removed().size() == 1;
+        return resource.data.hostId == uid() && added().size() == 0 && removed().size() == 1
+          && request.resource.data.guests.size() == resource.data.guests.size() - 1;
       }
       function guestLeaves() {
         return uid() in resource.data.guests
@@ -111,6 +125,9 @@ service cloud.firestore {
           && request.resource.data.status == 'pending'
           && request.resource.data.createdAt == request.time
           && event().hostId != userId
+          && event().get('cancelled', false) == false
+          && event().startsAt > request.time - duration.value(6, 'h')
+          && event().guests.size() < event().spots
           && fits(event().audience, me().gender)
           && !blockedBetween(userId, event().hostId);
 
@@ -129,6 +146,7 @@ service cloud.firestore {
         }
         allow read: if inParty();
         allow create: if inParty()
+          && get(/databases/$(database)/documents/events/$(eventId)).data.get('cancelled', false) == false
           && request.resource.data.keys().hasOnly(['senderId', 'name', 'text', 'createdAt'])
           && request.resource.data.senderId == uid()
           && request.resource.data.name == me().username
@@ -155,6 +173,8 @@ service cloud.firestore {
              ['reporterId', 'reportedId', 'reason', 'createdAt'])
         && request.resource.data.reporterId == uid()
         && reportId == uid() + '_' + request.resource.data.reportedId
+        && request.resource.data.reportedId != uid()
+        && exists(userDoc(request.resource.data.reportedId))
         && request.resource.data.reason is string
         && request.resource.data.reason.size() <= 500
         && request.resource.data.createdAt == request.time;

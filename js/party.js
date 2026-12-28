@@ -1,3 +1,6 @@
+// GitHub Pages can't send anti-framing headers, so hide the page if another site frames it.
+if (window.top !== window.self) document.documentElement.hidden = true;
+
 // Background bubbles, shared by every page that wants them.
 export function bubbles(count = 18) {
   const floor = document.getElementById("floor");

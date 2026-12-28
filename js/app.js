@@ -173,7 +173,7 @@ function hostSection(e, box, actions) {
   actions.append(
     button("Party chat", async () => openChat(e)),
     button("Cancel plan", async () => {
-      if (confirm("Cancel this plan for everyone?")) await deleteDoc(eventRef(e.id));
+      if (confirm("Cancel this plan for everyone?")) await updateDoc(eventRef(e.id), { cancelled: true });
     }, "btn line small"));
 }
 
@@ -279,7 +279,7 @@ function listen() {
   onSnapshot(query(collection(db, "events"),
     where("startsAt", ">", Timestamp.fromDate(new Date(Date.now() - 6 * 3600 * 1000))),
     orderBy("startsAt", "asc"), limit(60)), snap => {
-      events = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      events = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => !e.cancelled);
       const ids = new Set(events.map(e => e.id));
       for (const [id, stop] of listeners) {
         if (!ids.has(id)) { stop(); listeners.delete(id); requests.delete(id); }

@@ -15,4 +15,5 @@ The site will be at https://kenya-tech.github.io/DRINKS/
 ## Running it
 - Reports: Firestore > Data > `reports`.
 - Ban someone: set `status` to `blocked` in their `users` document.
-- Remove a plan: delete its document in `events`.
+- Remove a plan: delete its document in `events`, including its `requests` and `chat` subcollections.
+- Publish `firestore.rules` again whenever it changes. If you use another Firebase project, edit the address domain in the `users` rule.

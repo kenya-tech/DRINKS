@@ -10,11 +10,14 @@ const firebaseConfig = {
 };
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 export const configured = !firebaseConfig.apiKey.startsWith("PASTE");
 export const projectId = firebaseConfig.projectId;
 const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+// No popup or redirect sign-in is used, so no third-party sign-in frame or script is loaded.
+export const auth = initializeAuth(app, {
+  persistence: [indexedDBLocalPersistence, browserLocalPersistence]
+});
 export const db = getFirestore(app);
